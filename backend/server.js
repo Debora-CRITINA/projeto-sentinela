@@ -12,18 +12,34 @@ app.use(express.static(path.join(__dirname, "../frontend")));
 
 const DB_FILE = path.join(__dirname, "db.json");
 
+const USUARIOS_PADRAO = [
+  { usuario: "admin", senha: "123", tipo: "admin" },
+  { usuario: "atendimento", senha: "123", tipo: "atendimento" },
+  { usuario: "triagem", senha: "123", tipo: "triagem" },
+  { usuario: "medico", senha: "123", tipo: "medico" }
+];
+
 function readDB() {
   if (!fs.existsSync(DB_FILE)) {
-    return {
-      usuarios: [],
+    const inicial = {
+      usuarios: USUARIOS_PADRAO,
       pacientes: [],
       triagens: [],
       consultas: [],
       tv_chamada: null,
       tv_historico: []
     };
+    fs.writeFileSync(DB_FILE, JSON.stringify(inicial, null, 2));
+    return inicial;
   }
-  const db = JSON.parse(fs.readFileSync(DB_FILE));
+
+  const db = JSON.parse(fs.readFileSync(DB_FILE, "utf8"));
+  if (!Array.isArray(db.usuarios) || db.usuarios.length === 0) {
+    db.usuarios = USUARIOS_PADRAO;
+  }
+  if (!db.pacientes) db.pacientes = [];
+  if (!db.triagens) db.triagens = [];
+  if (!db.consultas) db.consultas = [];
   if (!db.tv_chamada) db.tv_chamada = null;
   if (!db.tv_historico) db.tv_historico = [];
   return db;
@@ -36,14 +52,16 @@ function writeDB(data) {
 // LOGIN
 app.post("/login", (req, res) => {
   const db = readDB();
+  const usuarioDigitado = (req.body.usuario || "").trim();
+  const senhaDigitada = (req.body.senha || "").trim();
 
   const user = db.usuarios.find(u =>
-    u.usuario === req.body.usuario &&
-    u.senha === req.body.senha
+    u.usuario === usuarioDigitado &&
+    u.senha === senhaDigitada
   );
 
   if (!user) {
-    return res.status(401).json({ erro: "Login inválido" });
+    return res.status(401).json({ erro: "Usuário ou senha inválidos." });
   }
 
   res.json(user);
@@ -53,26 +71,24 @@ app.post("/login", (req, res) => {
 app.post("/atendimento", (req, res) => {
   const db = readDB();
 
- const paciente = {
-  id: Date.now(),
-  nome: req.body.nome,
-  cpf: req.body.cpf,
-  tipo: req.body.tipo,
+  const paciente = {
+    id: Date.now(),
+    nome: req.body.nome,
+    cpf: req.body.cpf,
+    tipo: req.body.tipo,
 
-  dataNascimento: req.body.dataNascimento,
-  sexo: req.body.sexo,
-  nomeResponsavel: req.body.nomeResponsavel,
-  estadoCivil: req.body.estadoCivil,
-  endereco: req.body.endereco,
-  telefone: req.body.telefone,
-  email: req.body.email,
-  contatoEmergencia: req.body.contatoEmergencia,
+    dataNascimento: req.body.dataNascimento,
+    sexo: req.body.sexo,
+    nomeResponsavel: req.body.nomeResponsavel,
+    estadoCivil: req.body.estadoCivil,
+    endereco: req.body.endereco,
+    telefone: req.body.telefone,
+    email: req.body.email,
+    contatoEmergencia: req.body.contatoEmergencia,
 
-  status: "triagem",
-  createdAt: new Date()
-};
-
-  
+    status: "triagem",
+    createdAt: new Date()
+  };
 
   db.pacientes.push(paciente);
   writeDB(db);
@@ -126,8 +142,6 @@ app.get("/triagens", (req, res) => {
 
 // ============ MÍDIA INDOOR - TV ============
 
-// Função criada para enviar a chamada do paciente para a tela da TV.
-// Serve para triagem chamar o paciente no guichê e para o médico chamar no consultório.
 app.post("/tv/chamar", (req, res) => {
   const db = readDB();
 
@@ -147,8 +161,6 @@ app.post("/tv/chamar", (req, res) => {
   res.json(chamada);
 });
 
-// Função criada para consultar a chamada atual e o histórico que será exibido na TV.
-// Essa rota é usada para atualizar a tela automaticamente a cada poucos segundos.
 app.get("/tv/chamada", (req, res) => {
   const db = readDB();
   res.json({
