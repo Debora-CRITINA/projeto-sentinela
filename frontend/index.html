@@ -1,32 +1,217 @@
 <!DOCTYPE html>
-<html>
+<html lang="pt-BR">
 <head>
-<link rel="stylesheet" href="css/style.css">
-<body>
-<div class="container">
-  <h2>🏥 Sistema Hospitalar</h2>
-  <input id="usuario" placeholder="Usuário">
-  <input id="senha" type="password" placeholder="Senha">
-  <button onclick="login()">Entrar</button>
-</div>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login — Sistema Hospitalar</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
 
-<script>
-function login() {
-  fetch("/login" , {
-    method: "POST",
-    headers: {"Content-Type": "application/json"},
-    body: JSON.stringify({
-      usuario: usuario.value,
-      senha: senha.value
-    })
-  })
-  .then(r => r.json())
-  .then(data => {
-    if(data.tipo === "triagem") location.href = "triagem.html";
-    if(data.tipo === "medico") location.href = "medico.html";
-    if(data.tipo === "atendimento") location.href = "atendimento.html";
-  });
-}
-</script>
+  <style>
+    :root {
+      --bg-page: #f3f5f7;
+      --bg-surface: #ffffff;
+      --bg-dark: #0f172a;
+      --bg-dark-soft: #1e293b;
+      --text-main: #1e293b;
+      --text-muted: #64748b;
+      --accent: #0d9488;
+      --accent-hover: #0f766e;
+      --accent-glow: #2dd4bf;
+      --border: #e2e8f0;
+      --radius-lg: 20px;
+      --radius-md: 12px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+      font-family: "Plus Jakarta Sans", Arial, Helvetica, sans-serif;
+      background-color: var(--bg-page);
+      background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
+      background-size: 24px 24px;
+      color: var(--text-main);
+    }
+
+    .container {
+      width: 100%;
+      max-width: 440px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: 0 24px 48px -12px rgba(15, 23, 42, 0.08);
+      overflow: hidden;
+    }
+
+    /* Cabeçalho escuro em destaque */
+    .login-banner {
+      background: var(--bg-dark);
+      color: #f8fafc;
+      padding: 28px 30px 24px;
+      border-bottom: 3px solid var(--accent);
+    }
+
+    .login-tag {
+      display: inline-block;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      font-weight: 700;
+      color: var(--accent-glow);
+      background: rgba(45, 212, 191, 0.12);
+      padding: 4px 10px;
+      border-radius: 99px;
+      margin-bottom: 10px;
+    }
+
+    .container h2 {
+      margin: 0;
+      font-size: 23px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: #ffffff;
+    }
+
+    .login-sub {
+      margin: 6px 0 0;
+      font-size: 13px;
+      color: #94a3b8;
+    }
+
+    /* Área dos campos */
+    .login-form {
+      padding: 26px 30px 30px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .campo-box {
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--accent);
+      border-radius: var(--radius-md);
+      padding: 10px 14px;
+      background: #f8fafc;
+      transition: all 0.2s ease;
+    }
+
+    .campo-box:focus-within {
+      background: #ffffff;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.14);
+    }
+
+    .campo-label {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .container input {
+      width: 100%;
+      border: none;
+      background: transparent;
+      padding: 2px 0;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text-main);
+      outline: none;
+    }
+
+    .container input::placeholder {
+      color: #94a3b8;
+      font-weight: 400;
+    }
+
+    .container button {
+      margin-top: 6px;
+      width: 100%;
+      height: 48px;
+      border: none;
+      border-radius: var(--radius-md);
+      background: var(--accent);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 14.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .container button:hover {
+      background: var(--accent-hover);
+      transform: translateY(-1px);
+      box-shadow: 0 10px 20px -6px rgba(13, 148, 136, 0.45);
+    }
+
+    .container button:active {
+      transform: translateY(0);
+    }
+
+    @media (max-width: 480px) {
+      .login-banner,
+      .login-form {
+        padding: 22px 20px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <div class="login-banner">
+      <span class="login-tag">Acesso Restrito</span>
+      <h2>🏥 Sistema Hospitalar</h2>
+      <p class="login-sub">Entre com suas credenciais de setor</p>
+    </div>
+
+    <div class="login-form">
+      <div class="campo-box">
+        <span class="campo-label">Identificação</span>
+        <input id="usuario" placeholder="Usuário">
+      </div>
+
+      <div class="campo-box">
+        <span class="campo-label">Senha</span>
+        <input id="senha" type="password" placeholder="Senha">
+      </div>
+
+      <button onclick="login()">Entrar</button>
+    </div>
+  </div>
+
+  <script>
+    function login() {
+      fetch("/login" , {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({
+          usuario: usuario.value,
+          senha: senha.value
+        })
+      })
+      .then(r => r.json())
+      .then(data => {
+        if(data.tipo === "triagem") location.href = "triagem.html";
+        if(data.tipo === "medico") location.href = "medico.html";
+        if(data.tipo === "atendimento") location.href = "atendimento.html";
+      });
+    }
+  </script>
 </body>
 </html>
