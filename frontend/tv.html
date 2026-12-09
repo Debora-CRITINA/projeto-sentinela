@@ -3,11 +3,37 @@
 <head>
   <meta charset="UTF-8">
   <title>Mídia Indoor - TV</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: Arial, sans-serif; }
+    :root {
+      --bg-page: #f3f5f7;
+      --bg-surface: #ffffff;
+      --bg-dark: #0f172a;
+      --bg-dark-soft: #1e293b;
+      --text-main: #1e293b;
+      --text-muted: #64748b;
+      --accent: #0d9488;
+      --accent-glow: #2dd4bf;
+      --border: #e2e8f0;
+      --radius-lg: 22px;
+      --radius-md: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Plus Jakarta Sans", Arial, sans-serif;
+    }
 
     body {
-      background-color: #5c4033;
+      background-color: var(--bg-page);
+      background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
+      background-size: 24px 24px;
+      color: var(--text-main);
       display: flex;
       justify-content: center;
       align-items: center;
@@ -19,106 +45,168 @@
       display: flex;
       width: 95vw;
       height: 90vh;
-      gap: 18px;
+      gap: 20px;
     }
 
+    /* Esquerda: Paciente em destaque + Identidade do sistema */
     .left-panel {
       display: flex;
       flex-direction: column;
-      width: 35%;
-      gap: 18px;
+      width: 64%;
+      gap: 20px;
     }
 
+    /* Direita: Local em painel escuro + Histórico */
     .right-panel {
       display: flex;
       flex-direction: column;
-      width: 65%;
-      gap: 18px;
+      width: 36%;
+      gap: 20px;
     }
 
     .box {
-      background-color: #63d4f4;
-      border: 6px solid #b39b82;
-      border-radius: 15px;
-      padding: 20px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 24px;
       display: flex;
       flex-direction: column;
       justify-content: center;
       align-items: center;
       text-align: center;
-      box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+      box-shadow: 0 20px 40px -14px rgba(15, 23, 42, 0.08);
     }
 
     .box-title {
-      color: #ffffff;
-      font-size: 2.2vw;
-      font-weight: bold;
+      color: var(--text-muted);
+      font-size: 1.25vw;
+      font-weight: 700;
       text-transform: uppercase;
-      text-shadow: 1px 1px 2px rgba(0,0,0,0.4);
-      margin-bottom: 12px;
+      letter-spacing: 0.1em;
+      margin-bottom: 14px;
     }
 
-    /* Painel esquerdo - local (guichê ou consultório) */
-    .local-box { flex: 1; }
-    .local-number {
-      color: #d12c2c;
-      font-size: 9vw;
-      font-weight: bold;
-      line-height: 1;
+    /* Painel principal - nome do paciente */
+    .patient-box {
+      flex: 3;
+      border-top: 6px solid var(--accent);
+      background: linear-gradient(180deg, #f0fdfa 0%, #ffffff 34%);
     }
+
+    .patient-box .box-title {
+      color: #0f766e;
+      background: rgba(13, 148, 136, 0.1);
+      padding: 6px 16px;
+      border-radius: 99px;
+    }
+
+    .patient-name {
+      color: var(--bg-dark);
+      font-size: 5.4vw;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+      word-break: break-word;
+    }
+
+    /* Logo / Rodapé visual */
+    .logo-box {
+      flex: 0.9;
+      background: var(--bg-dark);
+      border-color: var(--bg-dark);
+      border-bottom: 4px solid var(--accent);
+    }
+
+    .logo-text {
+      color: #ffffff;
+      font-size: 2.3vw;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    /* Painel escuro - local (guichê ou consultório) */
+    .local-box {
+      flex: 1.15;
+      background: var(--bg-dark);
+      border-color: var(--bg-dark);
+      border-bottom: 4px solid var(--accent);
+    }
+
+    .local-box .box-title {
+      color: var(--accent-glow);
+      margin-bottom: 8px;
+    }
+
+    .local-number {
+      color: #ffffff;
+      font-size: 7.5vw;
+      font-weight: 800;
+      line-height: 1;
+      letter-spacing: -0.03em;
+    }
+
     .local-type {
-      color: #555;
-      font-size: 1.8vw;
-      font-weight: bold;
-      margin-top: 6px;
+      color: #94a3b8;
+      font-size: 1.4vw;
+      font-weight: 600;
+      margin-top: 8px;
     }
 
     /* Histórico */
     .history-box {
       flex: 1;
       justify-content: flex-start;
-      align-items: flex-start;
+      align-items: stretch;
+      border-left: 5px solid var(--accent);
     }
-    .history-box .box-title { font-size: 1.8vw; align-self: center; }
+
+    .history-box .box-title {
+      font-size: 1.1vw;
+      text-align: left;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 12px;
+    }
+
     #history-list {
       list-style: none;
       width: 100%;
-      color: #d12c2c;
-      font-size: 1.5vw;
-      font-weight: bold;
+      color: var(--text-main);
+      font-size: 1.25vw;
+      font-weight: 600;
       text-align: left;
     }
+
     #history-list li {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
       margin-bottom: 8px;
-      border-bottom: 1px solid rgba(0,0,0,0.1);
-      padding-bottom: 5px;
+      padding: 8px 12px;
+      border-radius: var(--radius-md);
+      background: #f8fafc;
+      border: 1px solid var(--border);
     }
 
-    /* Painel direito - nome do paciente */
-    .patient-box { flex: 3; }
-    .patient-name {
-      color: #d12c2c;
-      font-size: 6.5vw;
-      font-weight: bold;
-      line-height: 1.2;
-      word-break: break-word;
-    }
-
-    /* Logo */
-    .logo-box { flex: 1; }
-    .logo-text {
-      color: #8c3b7a;
-      font-size: 3.5vw;
-      font-weight: bold;
-      text-transform: uppercase;
+    #history-list li:last-child {
+      margin-bottom: 0;
     }
 
     /* Animação de flash quando chama */
     @keyframes flash {
-      0%, 100% { opacity: 1; }
-      50% { opacity: 0.3; }
+      0%, 100% {
+        opacity: 1;
+        box-shadow: 0 20px 40px -14px rgba(15, 23, 42, 0.08);
+      }
+      50% {
+        opacity: 0.45;
+        box-shadow: 0 0 0 6px rgba(45, 212, 191, 0.35);
+      }
     }
-    .flash { animation: flash 0.5s ease 3; }
+
+    .flash {
+      animation: flash 0.5s ease 3;
+    }
   </style>
 </head>
 <body>
@@ -126,6 +214,15 @@
 <!-- Estrutura da tela da TV criada para exibir o local e o nome do paciente chamado -->
 <div class="tv-container">
   <div class="left-panel">
+    <div class="box patient-box">
+      <div class="box-title">PACIENTE</div>
+      <div class="patient-name" id="patient-name">AGUARDANDO...</div>
+    </div>
+    <div class="box logo-box">
+      <div class="logo-text">🏥 Sistema Hospitalar</div>
+    </div>
+  </div>
+  <div class="right-panel">
     <div class="box local-box">
       <div class="box-title" id="local-tipo">GUICHÊ</div>
       <div class="local-number" id="local-numero">--</div>
@@ -133,15 +230,6 @@
     <div class="box history-box">
       <div class="box-title">ÚLTIMAS CHAMADAS</div>
       <ul id="history-list"></ul>
-    </div>
-  </div>
-  <div class="right-panel">
-    <div class="box patient-box">
-      <div class="box-title">PACIENTE</div>
-      <div class="patient-name" id="patient-name">AGUARDANDO...</div>
-    </div>
-    <div class="box logo-box">
-      <div class="logo-text">🏥 Sistema Hospitalar</div>
     </div>
   </div>
 </div>
