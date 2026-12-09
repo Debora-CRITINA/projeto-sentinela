@@ -209,7 +209,7 @@
       const msg = document.getElementById("msg-login");
 
       const usuario = usuarioInput.value.trim();
-      const senha = senhaInput.value;
+      const senha = senhaInput.value.trim();
 
       if (!usuario || !senha) {
         msg.textContent = "Preencha usuário e senha.";
@@ -223,19 +223,29 @@
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ usuario, senha })
       })
-      .then(r => {
-        if (!r.ok) throw new Error("Falha na autenticação");
-        return r.json();
+      .then(async r => {
+        let data = {};
+        try {
+          data = await r.json();
+        } catch (_) {}
+
+        if (!r.ok) {
+          msg.textContent = data.erro || data.mensagem || "Usuário ou senha inválidos.";
+          return null;
+        }
+        return data;
       })
       .then(data => {
+        if (!data) return;
         const tipo = (data.tipo || "").toLowerCase().trim();
         if (tipo === "triagem") location.href = "triagem.html";
         else if (tipo === "medico" || tipo === "médico") location.href = "medico.html";
         else if (tipo === "atendimento") location.href = "atendimento.html";
-        else msg.textContent = data.mensagem || data.erro || "Credenciais inválidas ou setor não reconhecido.";
+        else if (tipo === "admin") location.href = "admin.html";
+        else msg.textContent = "Setor não reconhecido para este usuário.";
       })
       .catch(() => {
-        msg.textContent = "Não foi possível conectar ao servidor (/login).";
+        msg.textContent = "Servidor não respondeu. Verifique se o backend está rodando.";
       });
     }
 
