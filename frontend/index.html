@@ -53,7 +53,6 @@
       overflow: hidden;
     }
 
-    /* Cabeçalho escuro em destaque */
     .login-banner {
       background: var(--bg-dark);
       color: #f8fafc;
@@ -88,7 +87,6 @@
       color: #94a3b8;
     }
 
-    /* Área dos campos */
     .login-form {
       padding: 26px 30px 30px;
       display: flex;
@@ -163,6 +161,14 @@
       transform: translateY(0);
     }
 
+    #msg-login {
+      min-height: 18px;
+      font-size: 13px;
+      font-weight: 600;
+      text-align: center;
+      color: var(--text-muted);
+    }
+
     @media (max-width: 480px) {
       .login-banner,
       .login-form {
@@ -182,36 +188,60 @@
 
     <div class="login-form">
       <div class="campo-box">
-        <span class="campo-label">Identificação</span>
-        <input id="usuario" placeholder="Usuário">
+        <label class="campo-label" for="usuario">Identificação</label>
+        <input id="usuario" placeholder="Usuário" autocomplete="username">
       </div>
 
       <div class="campo-box">
-        <span class="campo-label">Senha</span>
-        <input id="senha" type="password" placeholder="Senha">
+        <label class="campo-label" for="senha">Senha</label>
+        <input id="senha" type="password" placeholder="Senha" autocomplete="current-password">
       </div>
 
-      <button onclick="login()">Entrar</button>
+      <button type="button" onclick="login()">Entrar</button>
+      <div id="msg-login"></div>
     </div>
   </div>
 
   <script>
     function login() {
-      fetch("/login" , {
+      const usuarioInput = document.getElementById("usuario");
+      const senhaInput = document.getElementById("senha");
+      const msg = document.getElementById("msg-login");
+
+      const usuario = usuarioInput.value.trim();
+      const senha = senhaInput.value;
+
+      if (!usuario || !senha) {
+        msg.textContent = "Preencha usuário e senha.";
+        return;
+      }
+
+      msg.textContent = "Entrando...";
+
+      fetch("/login", {
         method: "POST",
-        headers: {"Content-Type": "application/json"},
-        body: JSON.stringify({
-          usuario: usuario.value,
-          senha: senha.value
-        })
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ usuario, senha })
       })
-      .then(r => r.json())
+      .then(r => {
+        if (!r.ok) throw new Error("Falha na autenticação");
+        return r.json();
+      })
       .then(data => {
-        if(data.tipo === "triagem") location.href = "triagem.html";
-        if(data.tipo === "medico") location.href = "medico.html";
-        if(data.tipo === "atendimento") location.href = "atendimento.html";
+        const tipo = (data.tipo || "").toLowerCase().trim();
+        if (tipo === "triagem") location.href = "triagem.html";
+        else if (tipo === "medico" || tipo === "médico") location.href = "medico.html";
+        else if (tipo === "atendimento") location.href = "atendimento.html";
+        else msg.textContent = data.mensagem || data.erro || "Credenciais inválidas ou setor não reconhecido.";
+      })
+      .catch(() => {
+        msg.textContent = "Não foi possível conectar ao servidor (/login).";
       });
     }
+
+    document.addEventListener("keydown", function(e) {
+      if (e.key === "Enter") login();
+    });
   </script>
 </body>
 </html>
