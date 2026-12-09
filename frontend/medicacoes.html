@@ -1,17 +1,239 @@
 <!DOCTYPE html>
-<html>
+<html lang="pt-BR">
 <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Medicações Prescritas</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
+
+  <style>
+    :root {
+      --bg-page: #f3f5f7;
+      --bg-surface: #ffffff;
+      --bg-dark: #0f172a;
+      --text-main: #1e293b;
+      --text-muted: #64748b;
+      --accent: #0d9488;
+      --accent-hover: #0f766e;
+      --accent-glow: #2dd4bf;
+      --border: #e2e8f0;
+      --radius-lg: 20px;
+      --radius-md: 12px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      padding: 28px 18px;
+      font-family: "Plus Jakarta Sans", Arial, Helvetica, sans-serif;
+      background-color: var(--bg-page);
+      background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
+      background-size: 24px 24px;
+      color: var(--text-main);
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1020px;
+      margin: 0 auto;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: 0 24px 48px -12px rgba(15, 23, 42, 0.08);
+      overflow: hidden;
+    }
+
+    .top-header {
+      background: var(--bg-dark);
+      color: #f8fafc;
+      padding: 28px 34px;
+      border-bottom: 3px solid var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .top-tag {
+      display: inline-block;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      font-weight: 700;
+      color: var(--accent-glow);
+      background: rgba(45, 212, 191, 0.12);
+      padding: 4px 10px;
+      border-radius: 99px;
+      margin-bottom: 8px;
+    }
+
+    .container h2 {
+      margin: 0;
+      font-size: 23px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: #ffffff;
+    }
+
+    .top-sub {
+      margin: 5px 0 0;
+      font-size: 13px;
+      color: #94a3b8;
+    }
+
+    .count-badge {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--accent-glow);
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      padding: 8px 14px;
+      border-radius: 99px;
+    }
+
+    .conteudo-lista {
+      padding: 28px 34px 34px;
+    }
+
+    #listaMedicacoes {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 18px;
+    }
+
+    .card {
+      border: 1px solid var(--border);
+      border-top: 4px solid var(--accent);
+      border-radius: 16px;
+      padding: 20px;
+      background: #ffffff;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      transition: all 0.2s ease;
+    }
+
+    .card:hover {
+      border-color: #cbd5e1;
+      border-top-color: var(--accent);
+      transform: translateY(-2px);
+      box-shadow: 0 12px 24px -8px rgba(15, 23, 42, 0.08);
+    }
+
+    .card-topo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .paciente-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: #0f172a;
+      color: var(--accent-glow);
+      font-weight: 700;
+      font-size: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-transform: uppercase;
+      flex-shrink: 0;
+    }
+
+    .card h3 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .medicacao-destaque {
+      background: #f0fdfa;
+      border: 1px solid #99f6e4;
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+    }
+
+    .card p {
+      margin: 0;
+      font-size: 13.5px;
+      line-height: 1.5;
+      color: var(--text-main);
+    }
+
+    .card p b {
+      display: block;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin-bottom: 3px;
+    }
+
+    .medicacao-destaque b {
+      color: #0f766e !important;
+    }
+
+    .empty-state {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 44px 20px;
+      color: var(--text-muted);
+      font-size: 14px;
+      border: 1px dashed #cbd5e1;
+      border-radius: 14px;
+      background: #f8fafc;
+    }
+
+    .empty-state p {
+      margin: 0;
+    }
+
+    @media (max-width: 600px) {
+      body {
+        padding: 12px;
+      }
+
+      .top-header,
+      .conteudo-lista {
+        padding: 20px;
+      }
+
+      #listaMedicacoes {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
 </head>
 
 <body>
 
 <div class="container">
 
-  <h2>💊 Medicações Prescritas</h2>
+  <div class="top-header">
+    <div>
+      <span class="top-tag">Prescrição &amp; Farmácia</span>
+      <h2>💊 Medicações Prescritas</h2>
+      <p class="top-sub">Consulta rápida de prescrições, diagnósticos e observações</p>
+    </div>
+    <span class="count-badge" id="contadorPrescricoes">0 registros</span>
+  </div>
 
-  <!-- IMPLEMENTADO: local onde a lista de medicações será exibida -->
-  <div id="listaMedicacoes"></div>
+  <div class="conteudo-lista">
+    <!-- IMPLEMENTADO: local onde a lista de medicações será exibida -->
+    <div id="listaMedicacoes"></div>
+  </div>
 
 </div>
 
@@ -23,23 +245,32 @@ function carregarMedicacoesPrescritas() {
     .then(r => r.json())
     .then(data => {
       const div = document.getElementById("listaMedicacoes");
+      const contador = document.getElementById("contadorPrescricoes");
 
       div.innerHTML = "";
+      contador.textContent = `${data.length} ${data.length === 1 ? "registro" : "registros"}`;
 
       if (data.length === 0) {
-        div.innerHTML = "<p>Nenhuma medicação prescrita.</p>";
+        div.innerHTML = `<div class="empty-state"><p>Nenhuma medicação prescrita.</p></div>`;
         return;
       }
 
       data.forEach(c => {
+        const inicial = c.paciente ? c.paciente.trim().charAt(0) : "?";
+
         div.innerHTML += `
           <div class="card">
-            <h3>${c.paciente}</h3>
+            <div class="card-topo">
+              <div class="paciente-avatar">${inicial}</div>
+              <h3>${c.paciente}</h3>
+            </div>
 
-            <p>
-              <b>Medicação:</b>
-              ${c.medicacao}
-            </p>
+            <div class="medicacao-destaque">
+              <p>
+                <b>Medicação:</b>
+                ${c.medicacao}
+              </p>
+            </div>
 
             <p>
               <b>Diagnóstico:</b>
